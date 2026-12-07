@@ -58,7 +58,9 @@ impl fmt::Display for MakeError {
             Self::EmptyCommand => write!(f, "command cannot be empty"),
             Self::Duplicate(id) => write!(f, "duplicate id: {id}"),
             Self::NotFound(id) => write!(f, "not found: {id}"),
-            Self::CircularDependency(cycle) => write!(f, "circular dependency: {}", cycle.join(" -> ")),
+            Self::CircularDependency(cycle) => {
+                write!(f, "circular dependency: {}", cycle.join(" -> "))
+            }
         }
     }
 }
@@ -112,7 +114,9 @@ impl MakeManager {
                 return Err(MakeError::EmptyCommand);
             }
         }
-        let mf = self.makefiles.get_mut(makefile_id)
+        let mf = self
+            .makefiles
+            .get_mut(makefile_id)
             .ok_or_else(|| MakeError::NotFound(makefile_id.to_string()))?;
         if mf.targets.contains_key(&target.name) {
             return Err(MakeError::Duplicate(target.name));
@@ -126,7 +130,9 @@ impl MakeManager {
         if var.name.is_empty() {
             return Err(MakeError::EmptyName);
         }
-        let mf = self.makefiles.get_mut(makefile_id)
+        let mf = self
+            .makefiles
+            .get_mut(makefile_id)
             .ok_or_else(|| MakeError::NotFound(makefile_id.to_string()))?;
         mf.variables.insert(var.name.clone(), var);
         Ok(())
@@ -188,7 +194,10 @@ mod tests {
         let mut mgr = MakeManager::new("make");
         let mf = make_makefile("Makefile");
         mgr.add_makefile(mf.clone()).unwrap();
-        assert_eq!(mgr.add_makefile(mf), Err(MakeError::Duplicate("Makefile".to_string())));
+        assert_eq!(
+            mgr.add_makefile(mf),
+            Err(MakeError::Duplicate("Makefile".to_string()))
+        );
     }
 
     #[test]
@@ -205,7 +214,10 @@ mod tests {
         mgr.add_makefile(make_makefile("Makefile")).unwrap();
         let mut target = make_target("all");
         target.commands = vec!["".to_string()];
-        assert_eq!(mgr.add_target("Makefile", target), Err(MakeError::EmptyCommand));
+        assert_eq!(
+            mgr.add_target("Makefile", target),
+            Err(MakeError::EmptyCommand)
+        );
     }
 
     #[test]
