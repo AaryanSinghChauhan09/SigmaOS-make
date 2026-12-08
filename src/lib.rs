@@ -144,6 +144,135 @@ impl MakeManager {
     }
 }
 
+/// Parse makefile text into a [`Makefile`].
+///
+/// Handles `VAR = value` / `VAR := value` / `export VAR = value`
+/// assignments, `target: dep1 dep2` rules with tab-indented recipe lines,
+/// `.PHONY:` declarations, `#` comments, and `target: deps ; recipe`
+/// inline recipes. The first rule target becomes the default target.
+pub fn parse_makefile(text: &str, id: &str) -> Result<Makefile, MakeError> {
+    let mut mf = Makefile {
+        id: id.to_string(),
+        targets: BTreeMap::new(),
+        variables: BTreeMap::new(),
+        default_target: None,
+    };
+    let mut phony: Vec<String> = Vec::new();
+    let mut current: Option<String> = None;
+
+    for raw in text.lines() {
+        // Strip comments (naive: `#` not inside a recipe is a comment;
+        // recipe lines keep their text verbatim minus trailing comment
+        // only when the whole line is a comment).
+        let line = raw.strip_suffix('\r').unwrap_or(raw);
+        if line.trim().is_empty() || line.trim_start().starts_with('#') {
+            continue;
+        }
+
+        if line.starts_with('\t') || line.starts_with(' ') {
+            // Recipe line for the current target.
+            if let Some(name) = &current {
+                let cmd = line.trim().to_string();
+                if !cmd.is_empty() {
+                    if let Some(t) = mf.targets.get_mut(name) {
+                        t.commands.push(cmd);
+                    }
+                }
+            }
+            continue;
+        }
+        current = None;
+
+        let trimmed = line.trim();
+        if let Some(rest) = trimmed.strip_prefix(".PHONY") {
+            let rest = rest.trim_start_matches(':').trim();
+            phony.extend(rest.split_whitespace().map(str::to_string));
+            continue;
+        }
+        if trimmed.starts_with('.') {
+            continue; // other special targets (.DEFAULT etc.) ignored
+        }
+
+        // Variable assignment: [export] NAME op value, ops = := += ?=
+        let mut assigned = false;
+        let (exported, body) = match trimmed.strip_prefix("export ") {
+            Some(rest) => (true, rest.trim_start()),
+            None => (false, trimmed),
+        };
+        for op in [":=", "?=", "+=", "="] {
+            if let Some(pos) = body.find(op) {
+                let name = body[..pos].trim();
+                if !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+                    let value = body[pos + op.len()..].trim().to_string();
+                    mf.variables.insert(
+                        name.to_string(),
+                        MakeVariable {
+                            name: name.to_string(),
+                            value,
+                            exported,
+                        },
+                    );
+                    assigned = true;
+                    break;
+                }
+            }
+        }
+        if assigned {
+            continue;
+        }
+
+        // Target rule: deps before optional ';' inline recipe.
+        if let Some(colon) = trimmed.find(':') {
+            let lhs = trimmed[..colon].trim();
+            if lhs.is_empty() || lhs.starts_with('.') || lhs.contains(char::is_whitespace) {
+                continue;
+            }
+            let rhs = trimmed[colon + 1..].trim_start_matches(':');
+            let (deps_part, inline_recipe) = match rhs.find(';') {
+                Some(p) => (&rhs[..p], Some(rhs[p + 1..].trim().to_string())),
+                None => (rhs, None),
+            };
+            let deps: Vec<String> = deps_part.split_whitespace().map(str::to_string).collect();
+            let mut commands: Vec<String> = Vec::new();
+            if let Some(cmd) = inline_recipe {
+                if !cmd.is_empty() {
+                    commands.push(cmd);
+                }
+            }
+            let is_phony = phony.contains(&lhs.to_string());
+            let target = MakeTarget {
+                name: lhs.to_string(),
+                target_type: if is_phony {
+                    TargetType::Phony
+                } else {
+                    TargetType::File
+                },
+                dependencies: deps,
+                commands,
+                phony: is_phony,
+            };
+            if mf.default_target.is_none() {
+                mf.default_target = Some(lhs.to_string());
+            }
+            mf.targets.insert(lhs.to_string(), target);
+            current = Some(lhs.to_string());
+        }
+    }
+
+    // A .PHONY listed before its rule was parsed: retroactively mark.
+    for name in phony {
+        if let Some(t) = mf.targets.get_mut(&name) {
+            t.phony = true;
+            t.target_type = TargetType::Phony;
+        }
+    }
+
+    if mf.targets.is_empty() && mf.variables.is_empty() {
+        return Err(MakeError::EmptyName);
+    }
+    Ok(mf)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
