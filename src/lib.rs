@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-make: GNU make build system model.
 //!
 //! Models makefiles, targets, dependencies, rules, variables,
