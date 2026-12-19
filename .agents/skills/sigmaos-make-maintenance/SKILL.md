@@ -1,6 +1,6 @@
 ---
 name: sigmaos-make-maintenance
-description: Maintain SigmaOS-make (system): No GitHub description is set; component scope remains unclassified.
+description: "Maintain SigmaOS-make (system): No GitHub description is set; component scope remains unclassified."
 ---
 
 # SigmaOS-make Maintenance & Parity Skill
