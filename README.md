@@ -1,6 +1,6 @@
 # SigmaOS-make
 
-No GitHub description is set; component scope remains unclassified.
+GNU make build system model.
 
 - **Category:** Compilers
 - **Engine:** compiler_toolchain
