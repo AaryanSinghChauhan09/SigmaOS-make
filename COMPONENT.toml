@@ -3,7 +3,7 @@ name = "SigmaOS-make"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "No GitHub description is set; component scope remains unclassified."
+description = "Models makefiles, targets, dependencies, rules, variables, pattern rules, and build execution"
 upstream = []
 
 [contract]
