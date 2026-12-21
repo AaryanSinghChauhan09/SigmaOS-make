@@ -1,10 +1,10 @@
 # SigmaOS-make
 
-No GitHub description is set; component scope remains unclassified
+Models makefiles, targets, dependencies, rules, variables, pattern rules, and build execution
 
 ## Overview
 
-`SigmaOS-make` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-make` — Models makefiles, targets, dependencies, rules, variables, pattern rules, and build execution. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
