@@ -7,7 +7,7 @@ description = "Models makefiles, targets, dependencies, rules, variables, patter
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["make", "sigmaos-make"]
 depends_on = []
 
 [maturity]
