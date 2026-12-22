@@ -2,7 +2,7 @@
 name = "make"
 version = "0.1.0"
 edition = "2021"
-description = "SigmaOS SigmaOS-make component - Development and system tools"
+description = "Models makefiles, targets, dependencies, rules, variables, pattern rules, and build execution"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-make"
 
