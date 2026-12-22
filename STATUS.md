@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** Models makefiles, targets, dependencies, rules, variables, pattern rules, and build execution.
+- **Description:** Models makefiles, targets, dependencies, rules, variables, pattern rules, and build execution
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-make` · Version `0.1.0` · Kind `compiler_toolchain` · Category `Compilers`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
