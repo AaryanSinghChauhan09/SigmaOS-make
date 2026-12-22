@@ -4,7 +4,7 @@ Models makefiles, targets, dependencies, rules, variables, pattern rules, and bu
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `make`, `sigmaos-make`
 - **Maturity:** Implemented
 - **Language:** rust
 
