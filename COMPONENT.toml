@@ -4,6 +4,7 @@ tier = 2
 stability = "beta"
 language = "rust"
 description = "Models makefiles, targets, dependencies, rules, variables, pattern rules, and build execution"
+license = "GPL-3.0-or-later"
 upstream = []
 
 [contract]
